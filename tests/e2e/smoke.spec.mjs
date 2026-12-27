@@ -55,7 +55,7 @@ test('quick view: resume content, dark mode persists, project sheet opens', asyn
   await expect.poll(() => page.evaluate(() => window.__islandBooted === true)).toBe(true);
   const site = page.locator('#site');
   await expect(site).toBeVisible();
-  await expect(site).toContainText('PROFESSIONAL SUMMARY');
+  await expect(site).toContainText('A little about me');
   await expect(site).toContainText('iConsult Collaborative');
   await expect(site.locator('.code-ribbon')).toHaveCount(2);
 

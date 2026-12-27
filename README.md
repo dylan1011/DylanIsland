@@ -43,7 +43,6 @@ Details, scaling, HTTPS on a server and every setting: [docs/DOCKER.md](docs/DOC
 
 ### With an AI coding agent
 
-[AGENT_TASK.md](AGENT_TASK.md) is a step-by-step task for Cursor (Agent mode) or Claude Code: install, verify, Docker checks, GitHub, Vercel preview, and production only after you say yes.
 
 To edit any text on the site (resume, projects, jobs, skills, education, About): change **`src/js/content.js`** only, then `npm run build`. To update the PDF resume, replace the files in `public/resume/` (the PDF and `page-1.png` to `page-6.png`; keep the same names or update `CONTENT.resume` in `content.js`). The island, the quick view, the text resume, SEO tags and JSON-LD all read from that one file. `npm test` checks it.
 

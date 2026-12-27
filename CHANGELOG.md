@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0 (2026-12-27)
+
+- Portfolio is the home page. The island loads only when you visit it (`#island` route, Back and Forward work), so the home page stays fast.
+- Quick view: less text, "How I work" steps with a details dialog, a timeline, "Impact at work" and "Projects by area" charts. Dark mode is pitch black with no white card borders. Larger text.
+- Island graphics: PBR materials lit by the live sky (IBL), soft PCF shadows, SSAO, ACES filmic tone mapping with lower daytime exposure, subtle bloom, god rays, TAA with contrast-adaptive sharpening and dynamic resolution.
+- Atmosphere: sunlit haze, exponential-squared height fog with aerial perspective, volumetric clouds in three layers, volumetric chimney smoke with curl-noise motion and soft edges, hazy lighthouse beam.
+- Water: wave-shader ocean with planar reflections. The fountain and the pond use the same look.
+- Smooth shapes: high-subdivision round objects, rounded box edges, smooth rocks and tree crowns, denser terrain with gentle rolling hills.
+- Performance: repeated static objects drawn as instanced meshes, distance culling and LOD, particle pooling, reflections and shadows refreshed every other frame, pixel ratio capped at 2. Devices without a real GPU get a lighter path.
+- Removed `AGENT_TASK.md`.
+
 ## 1.8.0 (2026-12-15)
 
 - Docker: multi-stage image (deps, build, test, runtime). Runtime is `node:24-alpine` with no npm and no `node_modules`, non-root, read-only friendly, with a built-in health check.
@@ -8,7 +19,6 @@
 - CI: Docker workflow builds and tests inside the image, smoke-tests the container (read-only, non-root, clean SIGTERM exit), scans with Trivy, and pushes to GHCR with SBOM and provenance on `main`.
 - Dependabot watches Docker base images. Codespaces dev container includes Docker.
 - Tests: 11 server tests. e2e can target any running site with `E2E_BASE_URL` (`npm run test:e2e:docker`).
-- Docs: `docs/DOCKER.md`, runbook and security updates. `AGENT_TASK.md` for running the whole setup with an AI coding agent.
 
 ## 1.7.2 (2026-12-15)
 

@@ -1,6 +1,6 @@
 {
   "name": "dylans-island",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "Dylan Butelho's portfolio and playable 3D island. Static site + API functions, runs on Vercel or in Docker.",
   "license": "SEE LICENSE IN LICENSE",
