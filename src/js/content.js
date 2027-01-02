@@ -7,6 +7,142 @@
  * Run "npm run build" after editing. "npm test" checks the shape.
  */
 var CONTENT = {
+  /* Impact numbers shown on the quick view (from the resume bullets). */
+  "impact": [
+    {
+      "v": "99.8%",
+      "p": 99.8,
+      "kind": "ring",
+      "t": "measured service availability",
+      "org": "iConsult"
+    },
+    {
+      "v": "~22%",
+      "p": 22,
+      "kind": "bar",
+      "t": "fewer defects reaching the client",
+      "org": "Vervali"
+    },
+    {
+      "v": "~35%",
+      "p": 35,
+      "kind": "bar",
+      "t": "lower latency on slow endpoints",
+      "org": "Vervali"
+    }
+  ],
+  /* How I work: the five steps in the quick view and their dialog. */
+  "workflow": [
+    {
+      "k": "Plan",
+      "h": "How I plan",
+      "how": [
+        "I read the requirements and agree on what \"done\" means before I write code.",
+        "I design the data model and the API contracts first, with REST or gRPC.",
+        "I split the work into small pieces that are easy to test and review.",
+        "I write it down in docs and runbooks so the team can follow it."
+      ],
+      "tools": [
+        "REST API design",
+        "gRPC and Protocol Buffers",
+        "Schema design",
+        "Microservices",
+        "Agile",
+        "Documentation"
+      ]
+    },
+    {
+      "k": "Build",
+      "h": "How I build",
+      "how": [
+        "I build backend services in FastAPI, Spring Boot 3 and .NET.",
+        "I build frontends in React and Next.js.",
+        "I keep database changes versioned with Flyway migrations.",
+        "I add AI features with LangGraph, RAG and MCP when the problem needs them.",
+        "I use Claude Code, Cursor and GitHub Copilot every day, and I review every change."
+      ],
+      "tools": [
+        "Python",
+        "Java 21",
+        "C#",
+        "TypeScript",
+        "FastAPI",
+        "Spring Boot 3",
+        ".NET",
+        "React",
+        "Next.js",
+        "PostgreSQL",
+        "Flyway migrations",
+        "LangGraph",
+        "Claude Code",
+        "Cursor"
+      ]
+    },
+    {
+      "k": "Test",
+      "h": "How I test",
+      "how": [
+        "I write unit and integration tests that fail for the right reasons.",
+        "I run tests against real databases with Testcontainers.",
+        "I run static analysis and security scans on every change.",
+        "For AI agents, I use evaluation sets and grounding checks."
+      ],
+      "tools": [
+        "Unit and integration tests",
+        "xUnit",
+        "Testcontainers",
+        "ESLint",
+        "SpotBugs",
+        "cppcheck",
+        "Trivy",
+        "OWASP Dependency-Check",
+        "TruffleHog",
+        "Evaluation sets"
+      ]
+    },
+    {
+      "k": "Ship",
+      "h": "How I ship",
+      "how": [
+        "I package services with Docker multi-stage builds and Docker Compose, so every environment is the same.",
+        "GitHub Actions CI/CD builds, tests and scans every change before it ships.",
+        "I deploy to AWS, GCP, Vercel and Cloudflare (R2)."
+      ],
+      "tools": [
+        "Docker (multi-stage builds)",
+        "Docker Compose",
+        "GitHub Actions CI/CD",
+        "Jenkins",
+        "AWS",
+        "GCP",
+        "Vercel",
+        "Cloudflare (R2)",
+        "Linux",
+        "Git"
+      ]
+    },
+    {
+      "k": "Monitor",
+      "h": "How I monitor",
+      "how": [
+        "I add health endpoints to every service.",
+        "I write JSON logs with request ids carried across services, so one request is easy to follow.",
+        "I set alerts on failures and error rate. At iConsult this kept services at 99.8% measured availability.",
+        "I find slow spots in query logs and query plans. At Vervali this cut latency on slow endpoints by about 35%.",
+        "I write runbooks for common problems, so they get fixed the same way every time."
+      ],
+      "tools": [
+        "Health endpoints",
+        "Request-id logs",
+        "Logging",
+        "Alerting",
+        "Monitoring",
+        "Troubleshooting",
+        "Runbooks",
+        "Query plans"
+      ]
+    }
+  ],
   "person": {
     "name": "Dylan Clement Butelho",
     "shortName": "Dylan Butelho",
@@ -16,7 +152,8 @@ var CONTENT = {
     "github": "https://github.com/dylan1011",
     "website": "https://dylanbutelho.vercel.app",
     "location": "United States (open to relocate)",
-    "openTo": "Full-time SWE, AI/ML and DevOps roles in the US"
+    "openTo": "Full-time SWE, AI/ML and DevOps roles in the US",
+    "lede": "I build backend services, data pipelines, AI agents and the DevOps around them. Open to full-time SWE, AI/ML and DevOps roles in the US. Open to relocate."
   },
   "summary": "Software Engineer and M.S. Computer Science graduate from Syracuse University (May 2026) with a B.E. in Information Technology from the University of Mumbai and over one year of professional experience across full-stack development, backend services, data pipelines, DevOps, AI agents and machine learning. Built and maintained healthcare software for claims and patient records in C# and .NET on SQL Server at Vervali Systems, with role-based access control, audit logging, and validation and cross-checks that cut defects reaching the client by about 22%. Built production web applications with TypeScript, React, Next.js and Supabase, Python and FastAPI REST APIs, LLM-powered AI agents, Docker environments and CI/CD pipelines at iConsult Collaborative, kept at 99.8% measured availability. Building a real-time trading and risk platform with a C++17 matching engine and Java 21 / Spring Boot microservices over gRPC. Built solo a LangGraph multi-agent RAG system with MCP and agent memory, evaluated on a fixed set with 500+ tests (28% fewer errors). Also built a C# / .NET data ingestion and comparison service, a Java SECS/GEM equipment simulator, and an alignment lab comparing SFT, PPO, DPO and GRPO in PyTorch, and trained ML models with 96.5% and 94% accuracy. Deploys on AWS and GCP with Docker and CI/CD. Focused on correct data, reproducible environments, versioned schemas, useful logs, and tests that fail for the right reasons, with ownership from requirements, design and data modeling through testing, deployment and production support. Uses Claude Code, Cursor and GitHub Copilot daily while reviewing and testing every change.",
   "competencies": [
@@ -267,15 +404,15 @@ var CONTENT = {
     {
       "id": "ledgerbull",
       "t": "LedgerBull",
-      "st": "prog",
+      "st": "ship",
       "cat": "sys",
       "c1": "#1b2a6b",
       "c2": "#3f63ff",
       "line": "Real-time trading and risk platform",
       "via": "C++17 · Java 21",
       "sub": "C++17 matching engine with Java services around it",
-      "text": "A personal trading and risk platform that works like a small exchange and brokerage back end. A live crypto price feed comes in, orders are placed and matched by a C++ matching engine, fills are saved, and a position service tracks positions and profit and loss. It uses real market data and a real matching engine, but places no real trades. Phases 0 to 5 are complete, including the post-trade risk monitor and loss-limit kill switch, and the platform is still in progress.",
-      "metric": "Phases 0 to 5 done, incl. risk monitor + loss-limit kill switch",
+      "text": "A personal trading and risk platform that works like a small exchange and brokerage back end. A live crypto price feed comes in, orders are placed and matched by a C++ matching engine, trade records are saved, and a position service tracks positions and profit and loss. It uses real market data and a real matching engine, but places no real trades. It is complete, including the post-trade risk monitor and loss-limit kill switch, and it is live on the web.",
+      "metric": "Post-trade risk monitor and loss-limit kill switch",
       "tags": [
         "C++17",
         "Java 21",
@@ -290,22 +427,23 @@ var CONTENT = {
         "GitHub Actions"
       ],
       "link": "https://github.com/dylan1011/LedgerBull",
-      "game": "orderbook",
-      "ctx": "A personal trading and risk platform that works like a small exchange and brokerage back end. A live crypto price feed comes in, orders are placed and matched by a C++ matching engine, fills are saved, and a position service tracks positions and profit and loss. It uses real market data and a real matching engine, but places no real trades. Phases 0 to 5 are complete, including the post-trade risk monitor and loss-limit kill switch, and the platform is still in progress.",
+      "demo": "orderbook",
+      "live": "https://ledgerbull.vercel.app/",
+      "ctx": "A personal trading and risk platform that works like a small exchange and brokerage back end. A live crypto price feed comes in, orders are placed and matched by a C++ matching engine, trade records are saved, and a position service tracks positions and profit and loss. It uses real market data and a real matching engine, but places no real trades. It is complete, including the post-trade risk monitor and loss-limit kill switch, and it is live on the web.",
       "pts": [
         "Designed a microservices architecture where each service owns its own database: Market Data, Matching Engine, Execution and Position services, behind Spring Cloud Eureka (service discovery), Config Server (central configuration) and API Gateway (routing).",
-        "Built the Matching Engine in C++17 with CMake: a price-time priority order book with ordered maps per side, FIFO queues per price level and an index for constant-time cancels, supporting limit and market orders, partial fills, multi-level sweeps and maker-price execution.",
+        "Built the Matching Engine in C++17 with CMake: a price-time priority order book with ordered maps per side, FIFO queues per price level and an index for constant-time cancels, supporting limit and market orders, partial matches, multi-level sweeps and maker-price execution.",
         "Used event sourcing in the engine with an append-only write-ahead log replayed on startup, so the engine rebuilds its exact state after a crash while keeping databases off the matching hot path.",
         "Connected Java and C++ over gRPC with one Protocol Buffers contract generating both sides so they cannot drift.",
         "Built the Market Data service in Java 21 / Spring Boot to ingest a live crypto price feed, store price history in TimescaleDB and keep a Redis latest-price cache.",
-        "Built the Execution service in Java 21 / Spring Boot to accept orders, save them before matching, send them to the engine and save fills in PostgreSQL 16.",
+        "Built the Execution service in Java 21 / Spring Boot to accept orders, save them before matching, send them to the engine and save trade records in PostgreSQL 16.",
         "Built the Position service on its own PostgreSQL 16 database to compute net position with FIFO lots, realized PnL and unrealized PnL.",
         "Stored all prices and money as integer ticks, not floating-point numbers, so every price and PnL value is exact.",
         "Built a post-trade risk monitor and a loss-limit kill switch that stops trading when losses pass a set limit.",
         "Managed every database schema with versioned Flyway migrations, and ran the full system locally with Docker Compose.",
         "Fixed a load-only order sequencing bug by building a fixed-rate load script, logging both sides with order ids and diffing the logs, then made the engine the single source of sequence numbers instead of adding a lock, keeping the script as a regression test.",
-        "Verified correctness with order book unit tests, invariants under load (balanced fills, no over-fills, no crossed book) and per-phase verification scripts that assert exact PnL values.",
-        "Built GitHub Actions CI with parallel C++ and Java jobs, caching, static analysis (cppcheck, SpotBugs, ESLint) and security scanning (Trivy, OWASP Dependency-Check, TruffleHog) on every change, shipping multi-stage Docker images built with Maven and CMake."
+        "Verified correctness with order book unit tests, invariants under load (balanced trade records, no over-matching, no crossed book) and per-phase verification scripts that assert exact PnL values.",
+        "Built GitHub Actions CI with parallel C++ and Java jobs, caching, static analysis (cppcheck, SpotBugs, ESLint) and security scanning (Trivy, TruffleHog) on every change, shipping multi-stage Docker images built with Maven and CMake."
       ]
     },
     {
@@ -332,7 +470,7 @@ var CONTENT = {
         "SQLite",
         "GPT-4o-mini"
       ],
-      "game": "agents",
+      "demo": "agents",
       "ctx": "A solo-built multi-agent AI assistant for Syracuse University students. It answers questions about the campus wiki, bus times and the academic calendar by routing each question to the right specialist agent, which looks up real data before answering. It was live for a period and was presented in the CIS 600 Agentic AI course.",
       "pts": [
         "Designed a seven-agent system in LangGraph: a planner agent reads each question, five specialized agents handle the domains, and a final router agent composes the answer.",
@@ -350,6 +488,7 @@ var CONTENT = {
     },
     {
       "id": "datasync",
+      "demo": "sync",
       "t": "DataSync",
       "st": "ship",
       "cat": "sys",
@@ -380,6 +519,7 @@ var CONTENT = {
     },
     {
       "id": "jobpilot",
+      "demo": "pipeline",
       "t": "H1B JobPilot",
       "st": "prog",
       "cat": "ai",
@@ -410,6 +550,7 @@ var CONTENT = {
     },
     {
       "id": "fabsentry",
+      "demo": "fab",
       "t": "FabSentry",
       "st": "ship",
       "cat": "sys",
@@ -458,7 +599,7 @@ var CONTENT = {
         "Hugging Face",
         "SmolLM2-135M"
       ],
-      "game": "methods",
+      "demo": "methods",
       "ctx": "A research project built as CIS 600 Assignment IV and for the Agentic AI Exhibit at Syracuse University. It shows how a small language model changes when it is trained with different alignment methods, and compares those methods side by side in a way a general audience can follow.",
       "pts": [
         "Used SmolLM2-135M, a 135 million parameter open model from Hugging Face, as the base model for every method, chosen on purpose so all four full runs fit limited compute.",
@@ -471,6 +612,7 @@ var CONTENT = {
     },
     {
       "id": "leafscan",
+      "demo": "cnn",
       "t": "LeafScan",
       "st": "ship",
       "cat": "ai",
@@ -498,6 +640,7 @@ var CONTENT = {
     },
     {
       "id": "aerosense",
+      "demo": "iot",
       "t": "AeroSense",
       "st": "arch",
       "cat": "data",
@@ -533,6 +676,7 @@ var CONTENT = {
     },
     {
       "id": "shopgraph",
+      "demo": "basket",
       "t": "ShopGraph",
       "st": "ship",
       "cat": "data",

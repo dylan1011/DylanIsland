@@ -18,6 +18,8 @@ export function loadContent(file = CONTENT_FILE) {
 
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
 const isHttps = (v) => isStr(v) && /^https:\/\/[^\s"'<>]+$/.test(v);
+// Demo keys that src/js/demos.js knows how to mount.
+export const DEMO_KEYS = ['orderbook', 'agents', 'methods', 'sync', 'pipeline', 'fab', 'cnn', 'iot', 'basket'];
 
 // Returns a list of human-readable problems. Empty list means the content is valid.
 export function validateContent(c) {
@@ -53,6 +55,22 @@ export function validateContent(c) {
     need(Array.isArray(pj.tags) && pj.tags.every(isStr), `${at}.tags must be a list`);
     need(!pj.link || isHttps(pj.link), `${at}.link must be an https URL`);
     need(!pj.pts || (Array.isArray(pj.pts) && pj.pts.every(isStr)), `${at}.pts must be a list of strings`);
+    need(!pj.live || isHttps(pj.live), `${at}.live must be an https URL`);
+    need(!pj.demo || DEMO_KEYS.includes(pj.demo), `${at}.demo must be one of ${DEMO_KEYS.join(', ')}`);
+    need(['sys', 'ai', 'data'].includes(pj.cat), `${at}.cat must be sys, ai or data`);
+  });
+
+  need(!c.impact || Array.isArray(c.impact), 'impact must be a list');
+  (c.impact || []).forEach((m, i) => {
+    ['v', 't', 'org'].forEach((k) => need(isStr(m[k]), `impact[${i}].${k} is required`));
+    need(['ring', 'bar'].includes(m.kind), `impact[${i}].kind must be ring or bar`);
+    need(typeof m.p === 'number' && m.p >= 0 && m.p <= 100, `impact[${i}].p must be a number from 0 to 100`);
+  });
+  need(!c.workflow || Array.isArray(c.workflow), 'workflow must be a list');
+  (c.workflow || []).forEach((w, i) => {
+    need(isStr(w.k) && isStr(w.h), `workflow[${i}].k and .h are required`);
+    need(Array.isArray(w.how) && w.how.length > 0 && w.how.every(isStr), `workflow[${i}].how must be a list of strings`);
+    need(Array.isArray(w.tools) && w.tools.every(isStr), `workflow[${i}].tools must be a list of strings`);
   });
 
   need(Array.isArray(c.jobs) && c.jobs.length > 0, 'jobs must be a non-empty list');

@@ -28,92 +28,19 @@ function openProject(id){
   var h='<div class="row-btns"><span class="badge '+p.st+'">'+STL[p.st]+(p.st==='arch'?' · was live':'')+'</span>'+(p.metric?'<span class="metric">'+esc(p.metric)+'</span>':'')+'</div>';
   h+='<p>'+esc(p.ctx||p.text)+'</p>';
   if(p.pts&&p.pts.length) h+='<ul class="m-pts">'+p.pts.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>';
-  if(p.game) h+='<div id="gameSlot"></div>';
+  var canDemo=!!(p.demo&&window.DI&&DI.demos); if(canDemo) h+='<div id="gameSlot"></div>';
   h+='<div class="loot">'+p.tags.map(function(t){return '<span class="item">'+esc(t)+'</span>';}).join('')+'</div>';
   h+='<div class="row-btns">'+(p.link?'<a class="pbtn" href="'+p.link+'" target="_blank" rel="noopener">View on GitHub ↗</a>':'')+(p.note?'<span class="item">'+esc(p.note)+'</span>':'')+'</div>';
   openSheet('PROJECT · '+STL[p.st].toUpperCase(),p.t,p.sub,'linear-gradient(120deg,'+p.c1+','+p.c2+')',h);
-  mCleanup=p.game?GAMES[p.game]($('gameSlot')):null;
+  mCleanup=canDemo?DI.demos.mount($('gameSlot'),p.demo,{dark:false}):null;
 }
 function closeModal(){ if(!modalOpen) return; if(mCleanup){mCleanup();mCleanup=null;} $('modal').hidden=true; modalOpen=false; if(mLastFocus&&mLastFocus.focus) mLastFocus.focus(); }
-function openQuick(){
-  var h='<div class="qv">';
-  h+='<div class="qv-sec"><h3>Dylan Butelho</h3><p>Software Engineer · backend, distributed systems, AI agents. M.S. Computer Science, Syracuse University (May 2026). Open to full-time SWE, AI/ML and DevOps roles in the US.</p>'
-    +'<p class="qv-links"><span>'+esc(EMAIL)+'</span> · <a href="https://github.com/dylan1011" target="_blank" rel="noopener">github.com/dylan1011</a> · <a href="https://dylanbutelho.vercel.app" target="_blank" rel="noopener">dylanbutelho.vercel.app</a></p></div>';
-  h+='<div class="qv-sec"><h4>Projects</h4>'+PJ.map(function(p){ return '<div class="qv-row"><button type="button" class="qv-open" data-p="'+p.id+'">'+esc(p.t)+'</button><span class="badge '+p.st+'">'+STL[p.st]+'</span><span class="qv-l">'+esc(p.line)+(p.metric?' · '+esc(p.metric):'')+'</span><span class="qv-t">'+p.tags.map(esc).join(', ')+'</span></div>'; }).join('')+'</div>';
-  h+='<div class="qv-sec"><h4>Experience</h4>'+JOBS.map(function(j){ return '<div class="qv-job"><b>'+esc(j.role)+', '+esc(j.org)+'</b><span>'+j.from+' – '+j.to+' · '+esc(j.where)+'</span><ul>'+j.pts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'; }).join('')+'</div>';
-  h+='<div class="qv-sec"><h4>Skills</h4>'+SK.map(function(g){ return '<p class="qv-sk"><b>'+esc(g.g)+':</b> '+g.s.map(esc).join(', ')+'</p>'; }).join('')+'</div>';
-  h+='<div class="qv-sec"><h4>Education & certifications</h4><p>M.S. Computer Science, Syracuse University, 2026 · B.E. Information Technology, University of Mumbai, 2023</p><p>SnowPro Core (COF-C03) · AWS Certified AI Practitioner (AIF-C01) · <i class="ip">AWS Developer Associate (In Progress)</i> · Cisco Python Essentials 1 & 2 · Cisco Data Science Essentials</p></div>';
-  h+='</div>';
-  openSheet('QUICK VIEW · FOR RECRUITERS','Everything on one page','The whole site in one place. Click a project to open it.','linear-gradient(120deg,var(--q1),var(--q2))',h);
-  [].forEach.call($('mBody').querySelectorAll('.qv-open'),function(b){ b.addEventListener('click',function(){ closeModal(); openProject(b.dataset.p); }); });
-}
 function wireModal(){
   $('mClose').addEventListener('click',closeModal);
   $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) closeModal(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 }
 
-/* ---------- mini-games ---------- */
-var GAMES={};
-GAMES.orderbook=function(root){
-  var LIMIT=15, mid=10050, asks=[], bids=[], st={lots:[],realized:0}, log=[], halted=false, msg='';
-  function build(){ asks=[];bids=[]; for(var i=1;i<=5;i++){ asks.push({p:mid+i,q:1+Math.floor(Math.random()*5)}); bids.push({p:mid-i,q:1+Math.floor(Math.random()*5)}); } }
-  function apply(o,side,p){ var s=side==='B'?1:-1; if(o.lots.length&&o.lots[0].s===-s){ var lot=o.lots.shift(); o.realized+= s===1?(lot.p-p):(p-lot.p); } else o.lots.push({s:s,p:p}); }
-  function unreal(){ return st.lots.reduce(function(a,l){ return a+l.s*(mid-l.p); },0); }
-  function pos(){ return st.lots.reduce(function(a,l){return a+l.s;},0); }
-  function check(){ if(!halted && st.realized+unreal()<=-LIMIT){ halted=true; log.push({n:log.length+1,k:'HALT'}); } }
-  function trade(side){
-    if(halted) return; if(Math.abs(pos()+(side==='B'?1:-1))>8){ msg='Position limit is 8 lots in this demo.'; draw(); return; }
-    var book=side==='B'?asks:bids, lvl=book[0]; apply(st,side,lvl.p); lvl.q--;
-    if(lvl.q<=0){ book.shift(); book.push({p:side==='B'?book[book.length-1].p+1:book[book.length-1].p-1,q:3}); }
-    log.push({n:log.length+1,k:'FILL',side:side,p:lvl.p}); msg=''; check(); draw();
-  }
-  function replay(){
-    var o={lots:[],realized:0}, n=0; log.forEach(function(e){ if(e.k==='FILL'){ apply(o,e.side,e.p); n++; } });
-    var ok=o.realized===st.realized && JSON.stringify(o.lots)===JSON.stringify(st.lots);
-    msg=(ok?'✓ Replayed '+n+' fill events. Rebuilt state matches: ':'Mismatch after replay: ')+'position '+o.lots.reduce(function(a,l){return a+l.s;},0)+', realized '+o.realized+' ticks.'; draw();
-  }
-  function reset(){ st={lots:[],realized:0}; log=[]; halted=false; msg='Session reset.'; build(); draw(); }
-  function cls(v){ return v>0?'pos':v<0?'neg':''; } function sgn(v){ return (v>0?'+':'')+v; }
-  function draw(){
-    var mq=Math.max.apply(null,asks.concat(bids).map(function(l){return l.q;}));
-    root.querySelector('.book').innerHTML=asks.slice().reverse().map(function(l){ return '<div class="lvl a"><i style="width:'+(l.q/mq*100)+'%"></i><span>ASK '+l.p+'</span><span>'+l.q+'</span></div>'; }).join('')+'<div class="lvl mid"><span>MID '+mid+'</span><span>ticks</span></div>'+bids.map(function(l){ return '<div class="lvl b"><i style="width:'+(l.q/mq*100)+'%"></i><span>BID '+l.p+'</span><span>'+l.q+'</span></div>'; }).join('');
-    var u=unreal(), tot=st.realized+u;
-    root.querySelector('.obS').innerHTML='<div class="stat"><small>Position</small><b class="'+cls(pos())+'">'+sgn(pos())+'</b></div><div class="stat"><small>Realized PnL (FIFO)</small><b class="'+cls(st.realized)+'">'+sgn(st.realized)+'</b></div><div class="stat"><small>Unrealized PnL</small><b class="'+cls(u)+'">'+sgn(u)+'</b></div><div class="stat"><small>Loss limit</small><b class="'+(tot<=-LIMIT*0.6?'neg':'')+'">'+sgn(tot)+' / -'+LIMIT+'</b></div>';
-    root.querySelector('.log').innerHTML=(log.length?log.slice().reverse().map(function(e){ return e.k==='HALT'?'<div class="bad">#'+e.n+' KILL SWITCH · trading halted</div>':'<div class="e">#'+e.n+' FILL '+(e.side==='B'?'BUY':'SELL')+' 1 @ '+e.p+'</div>'; }).join(''):'<div class="e">Event log is empty. Place an order.</div>')+(msg?'<div class="ok">'+esc(msg)+'</div>':'');
-    root.querySelector('.halt').classList.toggle('on',halted);
-    [].forEach.call(root.querySelectorAll('[data-t]'),function(b){ b.disabled=halted; });
-  }
-  root.innerHTML='<div class="game"><div class="game-h"><b>▶ Try it: hit the matching engine</b><span>Toy version in your browser. Prices are integer ticks.</span></div><div class="halt">KILL SWITCH TRIPPED · loss limit hit · trading halted</div><div class="ob"><div class="book"></div><div style="display:grid;gap:12px;align-content:start"><div class="row-btns"><button class="pbtn" type="button" data-t="B">BUY 1 @ market</button><button class="pbtn" type="button" data-t="S">SELL 1 @ market</button></div><div class="stats obS"></div><div class="row-btns"><button class="pbtn obR" type="button">↻ Replay event log</button><button class="pbtn obX" type="button">Reset</button></div></div></div><div class="log" aria-live="polite"></div></div>';
-  [].forEach.call(root.querySelectorAll('[data-t]'),function(b){ b.addEventListener('click',function(){ trade(b.dataset.t); }); });
-  root.querySelector('.obR').addEventListener('click',replay); root.querySelector('.obX').addEventListener('click',reset);
-  build(); draw();
-  var id=setInterval(function(){ if(halted) return; mid+=Math.round((Math.random()-.5)*6); build(); check(); draw(); },1100);
-  return function(){ clearInterval(id); };
-};
-GAMES.agents=function(root){
-  var Q=[{q:'When is the next bus to South Campus?',a:'bus',ans:'Planner sent this to the Bus agent. In the real bot it fetched bus times through an MCP tool, then the router wrote the answer.'},
-         {q:'When does spring break start?',a:'cal',ans:'Planner sent this to the Calendar agent, which read the academic calendar. The router turned it into one reply.'},
-         {q:'How do I get a parking permit?',a:'wiki',ans:'Planner sent this to the Wiki agent, which searched the university wiki with RAG. The router cited the page.'}], timers=[];
-  root.innerHTML='<div class="game"><div class="game-h"><b>▶ Try it: route a question</b><span>Demo of the routing path only. No live data.</span></div><div class="row-btns">'+Q.map(function(x,i){ return '<button class="pbtn" type="button" data-q="'+i+'">'+esc(x.q)+'</button>'; }).join('')+'</div><div class="flow"><div class="node nP">PLANNER</div><div class="farrow">→</div><div class="agents"><div class="node n-wiki">WIKI</div><div class="node n-bus">BUS</div><div class="node n-cal">CALENDAR</div><div class="node">+2 SPECIALISTS</div></div><div class="farrow">→</div><div class="node nR">ROUTER</div></div><p class="answer">Pick a question to watch it move through the agents.</p></div>';
-  function clear(){ timers.forEach(clearTimeout); timers=[]; [].forEach.call(root.querySelectorAll('.node'),function(n){n.classList.remove('hot');}); }
-  [].forEach.call(root.querySelectorAll('[data-q]'),function(b){ b.addEventListener('click',function(){
-    clear(); [].forEach.call(root.querySelectorAll('[data-q]'),function(x){x.classList.toggle('on',x===b);});
-    var x=Q[+b.dataset.q], ans=root.querySelector('.answer'), d=RM?0:450; ans.textContent='Thinking…';
-    timers.push(setTimeout(function(){ root.querySelector('.nP').classList.add('hot'); },0));
-    timers.push(setTimeout(function(){ root.querySelector('.nP').classList.remove('hot'); root.querySelector('.n-'+x.a).classList.add('hot'); },d));
-    timers.push(setTimeout(function(){ root.querySelector('.n-'+x.a).classList.remove('hot'); root.querySelector('.nR').classList.add('hot'); },d*2));
-    timers.push(setTimeout(function(){ ans.textContent=x.ans; },d*3));
-  }); });
-  return clear;
-};
-GAMES.methods=function(root){
-  var M=[['SFT','Supervised fine-tuning. Train the model on example answers written for the task, so it learns the format and style first.'],['PPO','A reward model scores each answer, and reinforcement learning pushes the model toward higher scores while keeping it close to where it started.'],['DPO','Learn straight from pairs of a preferred and a rejected answer. No separate reward model is needed.'],['GRPO','Sample a group of answers for each prompt and score each one against the group average. No value model is needed.']];
-  root.innerHTML='<div class="game"><div class="game-h"><b>▶ Pick a method</b><span>All four ran on SmolLM2-135M.</span></div><div class="row-btns" role="group" aria-label="Alignment methods">'+M.map(function(m,i){return '<button class="pbtn" type="button" aria-pressed="false" data-m="'+i+'">'+m[0]+'</button>';}).join('')+'</div><p class="answer"></p></div>';
-  function pick(i){ [].forEach.call(root.querySelectorAll('[data-m]'),function(b){ var on=+b.dataset.m===i; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); root.querySelector('.answer').textContent=M[i][1]; }
-  [].forEach.call(root.querySelectorAll('[data-m]'),function(b){ b.addEventListener('click',function(){ pick(+b.dataset.m); }); });
-  pick(0); return null;
-};
 function copyText(v,el){
   function done(t){ if(el){ el.textContent=t; setTimeout(function(){ el.textContent=''; },2200); } }
   try{ navigator.clipboard.writeText(v).then(function(){done('Copied');},function(){done('Select and copy');}); }catch(e){ done('Select and copy'); }
@@ -128,8 +55,21 @@ var SHIRT=['#ff6b5b','#2fa8ff','#8b6cff','#2fc58f','#ffd23f','#ff7ab6','#2b2f3a'
 var PANTS=['#2b3a67','#3d3d3d','#7a5232','#2fa8ff','#8b6cff','#e8e8e8'];
 var HATS=['none','cap','beanie','straw','crown'];
 var KEY='dylan-island-v1';
-var save={name:'',look:null,q:{},coins:[],fish:0,best:'',sound:true,seen:false,tm:'auto',wx:'auto',skyTip:0,siteTheme:'light',roomSeen:0,music:true,track:'breeze',sfxVol:.8,musVol:.5,lookTip:0};
-try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&typeof o==='object') for(var k in save) if(k in o) save[k]=o[k]; } }catch(e){}
+var save={name:'',look:null,q:{},coins:[],fish:0,best:'',sound:true,seen:false,tm:'auto',wx:'auto',skyTip:0,roomSeen:0,music:true,track:'breeze',sfxVol:.8,musVol:.5,lookTip:0};
+/* saved data is checked field by field: a bad or edited value falls back to the default */
+(function loadSave(){
+  var V=window.DI&&DI.schema, raw=null; try{ raw=localStorage.getItem(KEY); }catch(e){ return; }
+  if(!raw) return;
+  var o=V?V.parseJSON(raw,null):null; if(!V){ try{ o=JSON.parse(raw); }catch(e){ o=null; } }
+  if(!o||typeof o!=='object'||Array.isArray(o)) return;
+  if(!V){ for(var k in save) if(k in o&&typeof o[k]===typeof save[k]) save[k]=o[k]; return; }
+  var tm=function(v){ return (typeof v==='number'&&isFinite(v)&&v>=0&&v<=48)||['auto','morning','day','sunset','night'].indexOf(v)>=0; };
+  var shape={ name:V.str({max:14}), look:function(v){ return v&&typeof v==='object'&&!Array.isArray(v); }, q:V.map(/^[a-z0-9_-]{1,24}$/,function(v){ return v===1||v===true; },{max:40}),
+    coins:V.arr(V.str({max:12,re:/^c\d{1,3}$/}),{max:200}), fish:V.num({min:0,max:1e6,int:true}), best:V.str({max:40}), sound:V.bool(), seen:V.bool(),
+    tm:tm, wx:V.str({max:16,re:/^[a-z]+$/}), skyTip:V.num({min:0,max:1e3}), roomSeen:V.num({min:0,max:1e6}), music:V.bool(),
+    track:V.str({max:24,re:/^[a-z0-9-]+$/}), sfxVol:V.num({min:0,max:1}), musVol:V.num({min:0,max:1}), lookTip:V.num({min:0,max:1e3}) };
+  var clean=V.pick(o,shape,save); for(var k2 in clean) save[k2]=clean[k2];
+})();
 function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(save)); }catch(e){} }
 function ri(n){ return Math.floor(Math.random()*n); }
 function randomLook(){ return {s:ri(SKIN.length),hc:ri(HAIRC.length),hs:ri(4),sh:ri(SHIRT.length),pa:ri(PANTS.length),hat:ri(4),gl:Math.random()<.3?1:0}; }
@@ -2305,7 +2245,7 @@ var keys={}, jumpQ=false, camYaw=0, camPitch=.42, camDist=8.5, dragging=false, l
 function uiLocked(){ return !!ovOpen||modalOpen||!!FX.id||siteOpen||osOpen; }
 addEventListener('keydown',function(e){
   var tag=(document.activeElement&&document.activeElement.tagName)||'';
-  if(e.key==='Escape'){ if(escHadModal){ escHadModal=false; return; } if(siteOpen){ if(wfClose()) return; if(sMenuClose()) return; closeSite(); return; } if(osOpen){ OS.hide(); return; } if(INDOOR&&window.__roomUnfocus&&window.__roomUnfocus()) return; if(FX.id){ closeFocus(); return; } if(ovOpen&&ovOpen!=='welcome') closeOv(); $('chatmenu').classList.remove('on'); return; }
+  if(e.key==='Escape'){ if(escHadModal){ escHadModal=false; return; } if(siteOpen) return; /* the portfolio page handles its own Escape */ if(osOpen){ OS.hide(); return; } if(INDOOR&&window.__roomUnfocus&&window.__roomUnfocus()) return; if(FX.id){ closeFocus(); return; } if(ovOpen&&ovOpen!=='welcome') closeOv(); $('chatmenu').classList.remove('on'); return; }
   if(tag==='INPUT') { if(e.key==='Enter'&&ovOpen==='welcome') startPlay(); return; }
   if(ovOpen==='fishov'&&(e.code==='KeyE'||e.code==='Space'||e.code==='Enter')){ e.preventDefault(); reel(); return; }
   if(uiLocked()) return;
@@ -2521,7 +2461,7 @@ projects:function(arg){
     $('scCard').innerHTML='<div class="cone-wrap"><span class="cone-scoop" style="--c:'+FLAVOR[i%9]+'"></span><span class="cone-cone"></span></div><div class="sc-txt"><span class="sc-k" style="--c:'+p.c2+'">Flavor '+(i+1)+' of '+PJ.length+'</span> <span class="badge '+p.st+'">'+STL[p.st]+'</span><h3>'+esc(p.t)+'</h3><p class="sline">'+esc(p.sub||p.line)+'</p><p class="stext">'+esc(p.ctx||p.text)+'</p>'+(p.pts?'<ul class="spts">'+p.pts.slice(0,3).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'+(p.pts.length>3?'<p class="smore">+ '+(p.pts.length-3)+' more points inside ▶ Open project</p>':''):'')
       +(p.metric?'<p class="smetric">'+esc(p.metric)+'</p>':'')+(p.note?'<p class="snote">'+esc(p.note)+'</p>':'')
       +'<div class="chips sprinkles" style="--c:'+p.c1+'">'+p.tags.map(function(t,k){ return '<span style="--dl:'+(k*.04)+'s">'+esc(t)+'</span>'; }).join('')+'</div>'
-      +'<div class="row"><button class="pbtn hot" type="button" id="spOpen">▶ Open project'+(p.game?' + demo':'')+'</button>'+(p.link?'<a class="pbtn" href="'+esc(p.link)+'" target="_blank" rel="noopener">GitHub ↗</a>':'')+'<button class="pbtn" type="button" data-step="-1">‹</button><button class="pbtn" type="button" data-step="1">Next flavor ›</button></div></div>';
+      +'<div class="row"><button class="pbtn hot" type="button" id="spOpen">▶ Open project'+(p.demo?' + demo':'')+'</button>'+(p.link?'<a class="pbtn" href="'+esc(p.link)+'" target="_blank" rel="noopener">GitHub ↗</a>':'')+'<button class="pbtn" type="button" data-step="-1">‹</button><button class="pbtn" type="button" data-step="1">Next flavor ›</button></div></div>';
     $('spOpen').addEventListener('click',function(){ openProj(p.id); });
     [].forEach.call($('scCard').querySelectorAll('[data-step]'),function(b){ b.addEventListener('click',function(){ one((i+ +b.dataset.step+PJ.length)%PJ.length); }); });
     qa('.tub').forEach(function(b){ b.classList.toggle('on',+b.dataset.i===i); });
@@ -2593,113 +2533,6 @@ contact:function(){
 };
 function openProj(id){ completeQuest('project'); openProject(id); }
 function goSection(id,arg){ if(!gameStarted){ takeName(); beginGame(true); } goingSection=true; if(siteOpen) closeSite(); goingSection=false; if(FX.id) closeFocus(); if(ovOpen) closeOv(); if(modalOpen) closeModal(); teleport(id); if(FOCUS[id]) setTimeout(function(){ if(!ovOpen&&!modalOpen) openFocus(id,arg); },380); else if(id==='lookout') toast('Climb the stones and open the chest at the top! 🗼',3000); }
-/* ================= PORTFOLIO VIEW: the whole resume as a card website ================= */
-var CR_TOK=['{ }','</>','=>','( )','[ ]',';','//','&&','||','!==','===','::','->','<T>','#include','def','fn()','λ','{...}','?.','0101','async','await','return','$ git push','SELECT *','docker run','npm run build','@Override','import','const','++','%','#!','</div>','x => x * 2','O(log n)','200 OK'];
-var CR_COL=['#6366f1','#ec4899','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#ef4444','#14b8a6','#f97316'];
-function codeRibbon(rev){ var n=CR_TOK.length, list=[]; for(var i=0;i<n;i++){ var k=rev?(i*7+3)%n:i; list.push('<span style="--k:'+CR_COL[(k+(rev?4:0))%CR_COL.length]+'">'+esc(CR_TOK[k])+'</span>'); } var row=list.join(''); return '<div class="code-ribbon'+(rev?' rev':'')+'" aria-hidden="true"><div class="cr-track">'+row+row+'</div></div>'; }
-function applySiteTheme(){ var dark=save.siteTheme==='dark'; document.documentElement.classList.toggle('qv-dark',dark); var b=$('sTheme'); if(b){ b.textContent=dark?'☀️':'🌙'; b.setAttribute('aria-pressed',dark?'true':'false'); b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode'); b.title=dark?'Light mode':'Dark mode'; } }
-applySiteTheme();
-
-/* ---------- quick view visuals ---------- */
-function vyear(t){ var M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'], m=String(t||'').toLowerCase().match(/([a-z]{3})[a-z]*\.?\s+(\d{4})/); return m?(+m[2])+Math.max(0,M.indexOf(m[1]))/12:null; }
-function vizIn(root){ var els=[].slice.call(root.querySelectorAll('.viz')), calm=false; try{ calm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  if(calm||typeof window.IntersectionObserver!=='function'){ els.forEach(function(e){ e.classList.add('in'); }); return; }
-  var io=new window.IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:root,threshold:.2});
-  els.forEach(function(e){ io.observe(e); }); }
-function capChips(root){ [].forEach.call(root.querySelectorAll('.s-chips[data-cap]'),function(box){ var cap=+box.dataset.cap, kids=[].slice.call(box.children); if(kids.length<=cap+1) return;
-  kids.forEach(function(k,i){ if(i>=cap) k.hidden=true; });
-  var b=document.createElement('button'); b.type='button'; b.className='chip-more'; b.textContent='+'+(kids.length-cap)+' more'; b.setAttribute('aria-expanded','false');
-  b.addEventListener('click',function(){ var open=b.getAttribute('aria-expanded')!=='true'; kids.forEach(function(k,i){ if(i>=cap) k.hidden=!open; }); b.textContent=open?'Show less':'+'+(kids.length-cap)+' more'; b.setAttribute('aria-expanded',open?'true':'false'); });
-  box.appendChild(b); }); }
-/* impact: numbers from the resume text (Vervali, iConsult, OrangeBot, LeafScan, AeroSense, DataSync) */
-function impactHtml(){
-  var BA=[{v:22,pre:'~',t:'fewer defects reaching the client',src:'Vervali Systems',c:'--v1'},{v:35,pre:'~',t:'lower latency on slow endpoints',src:'Vervali Systems',c:'--v2'},{v:28,pre:'',t:'fewer errors on 500+ tests',src:'OrangeBot',c:'--v6'}];
-  var RG=[{p:99.8,t:'service availability',src:'iConsult',c:'--v3'},{p:96.5,t:'CNN accuracy',src:'LeafScan',c:'--v5'},{p:94,t:'Random Forest accuracy',src:'AeroSense',c:'--v4'}];
-  var ba='<article class="s-card viz ba"><h3 class="ch-h">Before → after<small>before = 100, lower is better</small></h3>'+BA.map(function(r){ var cv='var('+r.c+')', cd='var('+r.c+'d)';
-      return '<div class="ba-row" style="--c:'+cv+';--cd:'+cd+'"><div class="ba-lab"><b>'+r.pre+r.v+'%</b>'+esc(r.t)+' <small>'+esc(r.src)+'</small></div><div class="ba-bars"><span class="b0" style="--w:100">100</span><span class="b1" style="--w:'+(100-r.v)+'">'+(100-r.v)+'</span></div></div>'; }).join('')+'</article>';
-  var rg='<article class="s-card viz rgc"><h3 class="ch-h">Accuracy and uptime</h3><div class="rg-row">'+RG.map(function(r){
-      return '<div class="rg" style="--c:var('+r.c+');--cd:var('+r.c+'d);--p:'+r.p+'"><div class="rg-k"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" pathLength="100"/></svg><b>'+r.p+'%</b></div><span>'+esc(r.t)+'</span><small>'+esc(r.src)+'</small></div>'; }).join('')
-    +'</div><div class="tests"><span><b>159</b>automated tests · DataSync</span><span><b>500+</b>eval tests · OrangeBot</span></div></article>';
-  var CAT=[['ai','AI / ML','--v6'],['sys','Systems','--v1'],['data','Data','--v3']], n=PJ.length, off=0;
-  var segs=CAT.map(function(c){ var k=PJ.filter(function(p){ return p.cat===c[0]; }).length, len=n?k/n*100:0, o=off; off+=len; return {k:k,len:len,o:o,c:c}; }).filter(function(x){ return x.k; });
-  var ST=[['ship','Shipped','--v3'],['prog','In progress','--v4'],['arch','Archived','--v5']], stc=ST.map(function(t){ return {t:t,k:PJ.filter(function(p){ return p.st===t[0]; }).length}; }).filter(function(x){ return x.k; });
-  var dn='<article class="s-card viz dnc"><h3 class="ch-h">Projects by area</h3><div class="dn"><div class="dn-k"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" style="stroke:color-mix(in srgb,var(--q-text) 8%,transparent)"/>'
-    +segs.map(function(x){ return '<circle class="seg" cx="60" cy="60" r="46" pathLength="100" style="--c:var('+x.c[2]+');--cd:var('+x.c[2]+'d);--len:'+Math.max(0,x.len-1.2).toFixed(2)+';stroke-dashoffset:'+(-x.o).toFixed(2)+'"/>'; }).join('')
-    +'</svg><b>'+n+'<small>projects</small></b></div><ul class="dn-l">'+segs.map(function(x){ return '<li style="--c:var('+x.c[2]+');--cd:var('+x.c[2]+'d)"><i></i>'+x.c[1]+'<b>'+x.k+'</b></li>'; }).join('')+'</ul></div>'
-    +'<div class="stk"><div class="stk-bar">'+stc.map(function(x){ return '<span style="--c:var('+x.t[2]+');--cd:var('+x.t[2]+'d);--w:'+(x.k/n*100).toFixed(2)+'"></span>'; }).join('')+'</div><div class="stk-l">'+stc.map(function(x){ return '<span style="--c:var('+x.t[2]+');--cd:var('+x.t[2]+'d)"><i></i>'+x.t[1]+' '+x.k+'</span>'; }).join('')+'</div></div></article>';
-  var wk='<article class="s-card viz wkc"><h3 class="ch-h">Impact at work</h3><div class="wk">'
-    +'<div class="rg" style="--c:var(--v3);--cd:var(--v3d);--p:99.8"><div class="rg-k"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" pathLength="100"/></svg><b>99.8%</b></div><span>measured service availability</span><small>iConsult Collaborative</small></div>'
-    +'<ul class="wk-l">'+[['~22%','fewer defects reaching the client','Vervali Systems','--v1'],['~35%','lower latency on slow endpoints','Vervali Systems','--v2']].map(function(x){
-      return '<li style="--c:var('+x[3]+');--cd:var('+x[3]+'d)"><span class="wk-ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><div><b>'+x[0]+'</b><span>'+esc(x[1])+'</span><small>'+esc(x[2])+'</small></div></li>'; }).join('')+'</ul></div></article>';
-  return '<div class="imp-g">'+wk+dn+'</div>'; }
-var FL_IC={
- plan:'<path d="M9 4h6M9 4a2 2 0 0 0-2 2H5v15h14V6h-2a2 2 0 0 0-2-2M9 4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M8 11h8M8 15h5"/>',
- build:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
- test:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 14h9"/>',
- ship:'<path d="M12 3c3 2 5 5.5 5 9.5L15 16H9l-2-3.5C7 8.5 9 5 12 3zM12 9.5h.01M9 16l-2.5 3M15 16l2.5 3M12 16v4"/>',
- mon:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>'};
-function flowHtml(){
-  var S=[['plan','Plan','Scope and design',['REST API design','Microservices'],'--v1'],['build','Build','Write the code',['React','FastAPI','Spring Boot','.NET'],'--v6'],
-         ['test','Test','Prove it works',['Automated testing','Testcontainers'],'--v2'],['ship','Ship','Deploy with CI/CD',['Docker','GitHub Actions','AWS'],'--v4'],['mon','Monitor','Watch and fix',['Monitoring','Troubleshooting'],'--v3']];
-  return '<article class="s-card viz wflow"><h3 class="ch-h">How I work<small>from idea to production</small></h3><ol class="wf">'+S.map(function(x,i){
-      return '<li style="--c:var('+x[4]+');--cd:var('+x[4]+'d);--i:'+i+'"><button type="button" class="wf-step" data-wf="'+i+'" aria-haspopup="dialog" aria-label="'+x[1]+': see how I '+x[1].toLowerCase()+'"><span class="wf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+FL_IC[x[0]]+'</svg></span><b>'+x[1]+'</b><small>'+x[2]+'</small><span class="wf-t">'+x[3].map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</span><span class="wf-more">See how ›</span></button></li>'; }).join('')
-    +'</ol><p class="wf-loop"><span aria-hidden="true">↻</span> What I learn in production feeds the next plan · tap a step to see how</p></article>'; }
-function timelineHtml(){
-  var rows=[]; EDU.filter(function(e){ return e.k==='Degree'; }).forEach(function(e){ var p=String(e.when).split(/[–-]/); rows.push({a:vyear(p[0]),b:vyear(p[1]),t:e.t.replace('Computer Science','CS').replace('Information Technology','IT'),o:e.org,k:'ed',w:e.when}); });
-  JOBS.forEach(function(j){ rows.push({a:vyear(j.from),b:vyear(j.to)+1/12,t:j.org,o:j.role,k:'wk',w:j.from+' – '+j.to}); });
-  rows=rows.filter(function(r){ return r.a!=null&&r.b!=null; }).sort(function(p,q){ return p.a-q.a; });
-  if(!rows.length) return '';
-  var y0=Math.floor(Math.min.apply(null,rows.map(function(r){ return r.a; }))), y1=Math.ceil(Math.max.apply(null,rows.map(function(r){ return r.b; })));
-  if(y1<=y0) y1=y0+1; var span=y1-y0, ticks=''; for(var y=y0;y<=y1;y++) ticks+='<span style="left:'+((y-y0)/span*100).toFixed(2)+'%"><em>'+y+'</em></span>';
-  var C={ed:['--v5','Education'],wk:['--v2','Work']};
-  return '<article class="s-card viz tl"><h3 class="ch-h">Timeline<small class="tl-lg" style="--c:var(--v5);--cd:var(--v5d)"><i></i>Education</small><small class="tl-lg" style="--c:var(--v2);--cd:var(--v2d)"><i></i>Work</small></h3><div class="tl-plot"><div class="tl-ticks" aria-hidden="true">'+ticks+'</div>'
-    +rows.map(function(r,i){ var l=(r.a-y0)/span*100, w=Math.max(2.5,(r.b-r.a)/span*100), c=C[r.k][0];
-      return '<div class="tl-row"><span class="tl-lab">'+esc(r.t)+'<small>'+esc(r.o)+'</small></span><div class="tl-track"><span class="tl-bar" style="--c:var('+c+');--cd:var('+c+'d);--i:'+i+';left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+'%" title="'+esc(r.w)+'">'+(w>9?esc(r.w):'')+'</span></div></div>'; }).join('')+'</div></article>'; }
-function skRadarHtml(){
-  var n=SK.length, cx=170, cy=160, R=112, mx=Math.max.apply(null,SK.map(function(g){ return g.s.length; })), lv='', ax='', pts=[], lab='', dots='';
-  function P(i,r){ var a=-Math.PI/2+i*2*Math.PI/n; return [cx+Math.cos(a)*r, cy+Math.sin(a)*r]; }
-  for(var L=1;L<=4;L++){ var ring=[]; for(var i=0;i<n;i++){ ring.push(P(i,R*L/4).map(function(v){ return v.toFixed(1); }).join(',')); } lv+='<polygon class="lv" points="'+ring.join(' ')+'"/>'; }
-  SK.forEach(function(g,i){ var e=P(i,R), q=P(i,R*g.s.length/mx), t=P(i,R+26); ax+='<line class="ax" x1="'+cx+'" y1="'+cy+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'"/>'; pts.push(q[0].toFixed(1)+','+q[1].toFixed(1));
-    dots+='<circle class="pt" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" style="--c:'+g.c+'"/>';
-    var anc=Math.abs(t[0]-cx)<8?'middle':t[0]>cx?'start':'end'; lab+='<text x="'+t[0].toFixed(1)+'" y="'+(t[1]+4).toFixed(1)+'" text-anchor="'+anc+'">'+esc(g.g)+' <tspan class="n">'+g.s.length+'</tspan></text>'; });
-  var total=SK.reduce(function(a,g){ return a+g.s.length; },0);
-  var srt=SK.slice().sort(function(p,q){ return q.s.length-p.s.length; });
-  var sum='<div class="skb">'+srt.map(function(g){ return '<div class="skb-r" style="--c:'+g.c+';--w:'+(g.s.length/mx*100).toFixed(1)+'"><span>'+esc(g.g)+'</span><i><em></em></i><b>'+g.s.length+'</b></div>'; }).join('')+'</div>';
-  return '<div class="sk-top"><article class="s-card viz rd"><h3 class="ch-h">Skills by area<small>'+total+' tools</small></h3><svg viewBox="-44 -4 428 336" role="img" aria-label="Skills by area: '+SK.map(function(g){ return g.g+' '+g.s.length; }).join(', ')+'">'+lv+ax+'<polygon class="sh" points="'+pts.join(' ')+'"/>'+dots+lab+'</svg></article><article class="s-card viz skbc">'+'<h3 class="ch-h">Tools per area</h3>'+sum+'</article></div>'; }
-
-/* How I work: details for each step (tools and wording from the resume) */
-var WFD=[
- {h:'How I plan',c:'--v1',how:['I read the requirements and agree on what "done" means before I write code.','I design the data model and the API contracts first, with REST or gRPC.','I split the work into small pieces that are easy to test and review.','I write it down in docs and runbooks so the team can follow it.'],
-  tools:['REST API design','gRPC and Protocol Buffers','Schema design','Microservices','Agile','Documentation']},
- {h:'How I build',c:'--v6',how:['I build backend services in FastAPI, Spring Boot 3 and .NET.','I build frontends in React and Next.js.','I keep database changes versioned with Flyway migrations.','I add AI features with LangGraph, RAG and MCP when the problem needs them.','I use Claude Code, Cursor and GitHub Copilot every day, and I review every change.'],
-  tools:['Python','Java 21','C#','TypeScript','FastAPI','Spring Boot 3','.NET','React','Next.js','PostgreSQL','Flyway migrations','LangGraph','Claude Code','Cursor']},
- {h:'How I test',c:'--v2',how:['I write unit and integration tests that fail for the right reasons.','I run tests against real databases with Testcontainers.','I run static analysis and security scans on every change.','For AI agents, I use evaluation sets and grounding checks.'],
-  tools:['Unit and integration tests','xUnit','Testcontainers','ESLint','SpotBugs','cppcheck','Trivy','OWASP Dependency-Check','TruffleHog','Evaluation sets']},
- {h:'How I ship',c:'--v4',how:['I package services with Docker multi-stage builds and Docker Compose, so every environment is the same.','GitHub Actions CI/CD builds, tests and scans every change before it ships.','I deploy to AWS, GCP, Vercel and Cloudflare (R2).'],
-  tools:['Docker (multi-stage builds)','Docker Compose','GitHub Actions CI/CD','Jenkins','AWS','GCP','Vercel','Cloudflare (R2)','Linux','Git']},
- {h:'How I monitor',c:'--v3',how:['I add health endpoints to every service.','I write JSON logs with request ids carried across services, so one request is easy to follow.','I set alerts on failures and error rate. At iConsult this kept services at 99.8% measured availability.','I find slow spots in query logs and query plans. At Vervali this cut latency on slow endpoints by about 35%.','I write runbooks for common problems, so they get fixed the same way every time.'],
-  tools:['Health endpoints','Request-id logs','Logging','Alerting','Monitoring','Troubleshooting','Runbooks','Query plans']}];
-var WFK=['plan','build','test','ship','mon'], WFN=['Plan','Build','Test','Ship','Monitor'], WFI=-1;
-function wfDlgHtml(){ return '<div class="wf-dlg" id="wfDlg" role="dialog" aria-modal="true" aria-labelledby="wfDlgT" hidden></div>'; }
-function wfOpen(i){ var d=$('wfDlg'); if(!d) return; var x=WFD[i]; WFI=i;
-  d.innerHTML='<div class="wf-card" style="--c:var('+x.c+');--cd:var('+x.c+'d)"><button type="button" class="wf-x" aria-label="Close">✕</button>'
-    +'<div class="wf-hd"><span class="wf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+FL_IC[WFK[i]]+'</svg></span><div><span class="wf-n">Step '+(i+1)+' of 5</span><h3 id="wfDlgT">'+x.h+'</h3></div></div>'
-    +'<ol class="wf-how">'+x.how.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ol>'
-    +'<p class="wf-tt">Tools I use</p><div class="wf-tools">'+x.tools.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div>'
-    +'<div class="wf-nav">'+(i>0?'<button type="button" class="sbtn" data-wfgo="'+(i-1)+'">← '+WFN[i-1]+'</button>':'<span></span>')
-    +'<span class="wf-dots" aria-hidden="true">'+WFN.map(function(n,k){ return '<i'+(k===i?' class="on"':'')+'></i>'; }).join('')+'</span>'
-    +(i<4?'<button type="button" class="sbtn hot" data-wfgo="'+(i+1)+'">'+WFN[i+1]+' →</button>':'<button type="button" class="sbtn hot" data-wfgo="-1">Done</button>')+'</div></div>';
-  d.hidden=false;
-  d.querySelector('.wf-x').addEventListener('click',wfClose);
-  [].forEach.call(d.querySelectorAll('[data-wfgo]'),function(b){ b.addEventListener('click',function(){ var g=+b.dataset.wfgo; if(g<0) wfClose(); else wfOpen(g); }); });
-  var f=d.querySelector('[data-wfgo]')||d.querySelector('.wf-x'); f.focus({preventScroll:true}); }
-function wfClose(){ var d=$('wfDlg'); if(!d||d.hidden) return false; d.hidden=true; d.innerHTML=''; var b=document.querySelector('.wf-step[data-wf="'+WFI+'"]'); if(b) b.focus({preventScroll:true}); return true; }
-function wfWire(root){ [].forEach.call(root.querySelectorAll('.wf-step'),function(b){ b.addEventListener('click',function(){ wfOpen(+b.dataset.wf); }); });
-  var d=$('wfDlg'); if(d){ d.addEventListener('click',function(e){ if(e.target===d) wfClose(); });
-    d.addEventListener('keydown',function(e){ if(e.key==='Tab'){ var f=[].slice.call(d.querySelectorAll('button')); if(!f.length) return; var a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } }); } }
-var JOB_IMP={'iConsult Collaborative':[['99.8%','availability']],'Vervali Systems':[['~22%','fewer defects'],['~35%','lower latency']]};
-function jobImp(j){ var a=JOB_IMP[j.org]; return a?'<div class="t-imp">'+a.map(function(x){ return '<span><b>'+x[0]+'</b>'+x[1]+'</span>'; }).join('')+'</div>':''; }
-
 /* routes: the portfolio is the home page, the island lives at #island (Back returns home) */
 var RT_POP=false;
 function rtIsland(){ return /^#island/i.test(location.hash||''); }
@@ -2707,79 +2540,17 @@ function rtPush(h){ if(RT_POP) return; try{ if(h==='#island'){ if(!rtIsland()) w
   else if(location.hash){ window.history.pushState({r:'home'},'',location.href.split('#')[0]); } }catch(e){} }
 function rtSync(){ RT_POP=true; try{ if(rtIsland()){ if(siteOpen) closeSite(); } else if(!siteOpen&&!osOpen) openSite(); }catch(e){} RT_POP=false; }
 addEventListener('popstate',rtSync); addEventListener('hashchange',rtSync);
-var siteOpen=false, siteFrom=null;
+var siteOpen=false;
+/* The portfolio home page is its own module (src/js/quickview.js, window.DI.quickview).
+   These wrappers only pause or resume the island around it. */
 function openSite(){ rtPush('');
-  if(FX.id) closeFocus(); if(ovOpen&&ovOpen!=='welcome') closeOv(); $('chatmenu').classList.remove('on');
-  var el=$('site'), jobsC=['#ff6b5b','#a78bfa'], certs=EDU.filter(function(e){ return e.k!=='Degree'; }), earned=certs.filter(function(e){ return e.st!=='prog'; }).length;
-  function sec(id,ic,title,sub,inner,islandId,islandLbl,islandArg){ return '<section class="s-sec" id="s-'+id+'"><div class="s-h"><div><span class="s-kick">'+ic+' '+esc(title.toUpperCase())+'</span><h2>'+esc(sub)+'</h2></div>'+(islandId?'<button type="button" class="sbtn ghost" data-isl="'+islandId+'"'+(islandArg!=null?' data-arg="'+islandArg+'"':'')+'>'+islandLbl+'</button>':'')+'</div>'+inner+'</section>'; }
-  var h='<nav class="s-nav"><div class="s-logo"><i>D</i><span>Dylan Butelho</span></div><div class="s-links">'
-    +[['about','About'],['skills','Skills'],['projects','Projects'],['experience','Experience'],['education','Education'],['certs','Certifications'],['contact','Contact']].map(function(q){ return '<a href="#s-'+q[0]+'" data-to="'+q[0]+'">'+q[1]+'</a>'; }).join('')
-    +'</div><button type="button" class="sbtn s-theme" id="sTheme" aria-pressed="false">🌙</button><button type="button" class="sbtn hot" id="sBack">🏝️ <span>Visit my island</span></button><button type="button" class="sbtn s-burger" id="sBurger" aria-expanded="false" aria-controls="sMenu" aria-label="Open the section menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button></nav>'
-    +'<div class="s-menu" id="sMenu" hidden>'+[['about','⛲','About'],['skills','🥨','Skills'],['projects','🍦','Projects'],['experience','🚗','Experience'],['education','🎓','Education'],['certs','📜','Certifications'],['contact','☕','Contact']].map(function(q){ return '<a href="#s-'+q[0]+'" data-to="'+q[0]+'" data-menu><span>'+q[1]+'</span>'+q[2]+'</a>'; }).join('')+'<button type="button" class="sbtn hot" id="sMenuPlay">🏝️ Visit my island</button></div><div class="s-wrap s-top">';
-  /* hero */
-  h+='<header class="s-hero"><div class="s-card hero-main"><span class="s-kick dark">PORTFOLIO · DYLAN BUTELHO</span><h1>Hi, I\'m Dylan Butelho</h1><p class="hero-role">Software Engineer · full-stack, backend, data pipelines, DevOps, AI agents, machine learning</p>'
-    +'<div class="hero-chips"><span>📍 '+esc(LOCATION)+'</span><span>🎓 M.S. CS, Syracuse University, 2026</span><span class="open">🟢 Open to full-time SWE, AI/ML and DevOps roles in the US</span></div>'
-    +'<div class="s-btns"><span class="play-wrap"><button type="button" class="sbtn hot" id="sPlay">🏝️ Visit my island</button><svg class="play-arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="pa-ink pa-line" d="M113 7C84 4 44 12 17 47"/><path class="pa-ink pa-head" d="M12 29L16 49L36 45"/><path class="pa-col pa-line" d="M113 7C84 4 44 12 17 47"/><path class="pa-col pa-head" d="M12 29L16 49L36 45"/></svg></span><button type="button" class="sbtn" data-to="contact">☕ Contact me</button><button type="button" class="sbtn" data-to="projects">🍦 See projects</button><a class="sbtn" href="https://github.com/dylan1011" target="_blank" rel="noopener">GitHub ↗</a>'+(LINKEDIN?'<a class="sbtn" href="'+esc(LINKEDIN)+'" target="_blank" rel="noopener">LinkedIn ↗</a>':'')+'</div></div>'
-    +'<div class="hero-stats">'
-    +'<button type="button" class="s-card stat" data-to="projects" style="--c:#ff7ab6"><b>'+PJ.length+'</b><span>Projects</span></button>'
-    +'<button type="button" class="s-card stat" data-to="experience" style="--c:#ffb21e"><b>'+JOBS.length+'</b><span>Software Engineer roles</span></button>'
-    +'<button type="button" class="s-card stat" data-to="education" style="--c:#2fa8ff"><b>'+EDU.filter(function(e){ return e.k==='Degree'; }).length+'</b><span>Degrees</span></button>'
-    +'<button type="button" class="s-card stat" data-to="certs" style="--c:#2fc58f"><b>'+earned+'</b><span>Certs earned, 1 in progress</span></button></div></header>'+impactHtml()+'</div>'+'<div class="cr-wrap">'+codeRibbon(false)+codeRibbon(true)+'</div>'+'<div class="s-wrap s-rest">';
-  /* about */
-  h+=sec('about','⛲','About me','A little about me','<p class="ab-lead">Software Engineer with an <b>M.S. in Computer Science</b> from Syracuse University (May 2026) and over one year of professional experience.</p><div class="ab-g2">'+flowHtml()+timelineHtml()+'</div>','about','⛲ See at the fountain');
-  /* skills */
-  h+=sec('skills','🥨','Skills','What I work with','<div class="s-grid sk-g">'+SK.map(function(g){ return '<article class="s-card skc" style="--c:'+g.c+'"><h3><i></i>'+esc(g.g)+'<small>'+g.s.length+'</small></h3><div class="s-chips">'+g.s.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div></article>'; }).join('')+'</div><div class="s-grid two-g"><article class="s-card skc wide" style="--c:#ff7a2f"><h3><i></i>Core competencies<small>'+COMPETENCIES.length+'</small></h3><div class="s-chips" data-cap="10">'+COMPETENCIES.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div></article><article class="s-card skc wide" style="--c:#2fa8ff"><h3><i></i>Domains<small>'+DOMAINS.length+'</small></h3><div class="s-chips">'+DOMAINS.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div></article></div>','skills','🥨 See at the snack cart');
-  /* projects */
-  var counts={all:PJ.length}; PJ.forEach(function(p){ counts[p.st]=(counts[p.st]||0)+1; });
-  h+=sec('projects','🍦','Projects','Things I built','<div class="s-filt" role="group" aria-label="Filter projects">'+[['all','All'],['ship','Shipped'],['prog','In progress'],['arch','Archived']].filter(function(f){ return counts[f[0]]; }).map(function(f,i){ return '<button type="button" data-f="'+f[0]+'" aria-pressed="'+(i===0)+'">'+f[1]+' <small>'+counts[f[0]]+'</small></button>'; }).join('')+'</div>'
-    +'<div class="s-grid pj-g">'+PJ.map(function(p,i){ return '<article class="s-card pc" data-st="'+p.st+'" style="--c1:'+p.c1+';--c2:'+p.c2+'"><div class="pc-win" aria-hidden="true"><i></i><i></i><i></i><span>~/projects/'+esc(p.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'</span></div><div class="pc-top"><span class="pc-st">'+STL[p.st]+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.line)+'</p></div><div class="pc-body">'+(p.metric?'<p class="pc-metric">'+esc(p.metric)+'</p>':'')
-      +'<div class="s-chips sm" data-cap="5">'+p.tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div>'+'<details class="pc-more"><summary>Details</summary><p class="pc-text">'+esc(p.ctx||p.text)+'</p>'+(p.pts?'<ul>'+p.pts.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')+'</details>'+'<div class="pc-btns"><button type="button" class="sbtn hot sm" data-proj="'+p.id+'">▶ Open'+(p.game?' + demo':'')+'</button>'+(p.link?'<a class="sbtn sm" href="'+esc(p.link)+'" target="_blank" rel="noopener">GitHub ↗</a>':'')+'<button type="button" class="sbtn ghost sm" data-isl="projects" data-arg="'+i+'">🍦 On island</button></div></div></article>'; }).join('')+'</div>','projects','🍦 See at the ice cream cart');
-  /* experience */
-  h+=sec('experience','🚗','Experience','Where I worked','<div class="lot qlot">'+JOBS.map(function(j,i){ return '<article class="ticket" style="--c:'+jobsC[i%2]+';--dl:'+(i*.12)+'s"><div class="t-top"><span>CAREER CAR PARK</span><span>No. 00'+(i+1)+'</span></div><div class="t-io"><div><small>IN</small><b>'+esc(j.from)+'</b></div><span class="t-ar">→</span><div><small>OUT</small><b>'+esc(j.to)+'</b></div></div><h3>'+esc(j.org)+'</h3><p class="t-role">'+esc(j.role)+'</p>'+jobImp(j)+'<div class="barcode"></div><div class="t-btn"><button type="button" class="sbtn sm" data-isl="experience" data-arg="'+i+'">🎫 See it on the island</button></div></article>'; }).join('')
-    +'<article class="ticket res" style="--dl:.24s"><div class="t-top"><span>RESERVED SPOT</span><span>No. 00'+(JOBS.length+1)+'</span></div><div class="t-io"><div><small>IN</small><b>Your date</b></div><span class="t-ar">→</span><div><small>OUT</small><b>Open</b></div></div><h3>Your team?</h3><p class="t-role">Software Engineer</p><p class="t-res">I am open to full-time SWE, AI/ML and DevOps roles in the US.</p><div class="barcode"></div><div class="t-btn"><button type="button" class="sbtn hot sm" data-to="contact">☕ Get in touch</button></div></article></div>','experience','🚗 See at the car park');
-  /* education (degrees) */
-  h+=sec('education','🎓','Education','Degrees','<div class="s-grid deg-g">'+EDU.filter(function(e){ return e.k==='Degree'; }).map(function(e,i){ return '<article class="s-card edu deg" style="--c:'+e.c1+'"><div class="bus-top"><span class="bus-no">🚌</span><span class="bus-led">STOP '+(i+1)+' · DEGREE</span></div><div class="bus-route" aria-hidden="true"></div><span class="edu-ic">🎓</span><span class="edu-k">Degree</span><h3>'+esc(e.t)+'</h3><p class="edu-org">'+esc(e.org)+'</p><p class="edu-when">'+esc(e.when)+'</p>'+(e.cw?'<p class="cw-h">Relevant coursework</p><div class="s-chips sm" data-cap="4">'+e.cw.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</div>':'')+'</article>'; }).join('')+'</div>','education','🚌 See at the bus station');
-  /* certifications */
-  h+=sec('certs','📜','Certifications','Certificates I earned','<div class="s-grid edu-g">'+EDU.map(function(e,i){ return [e,i]; }).filter(function(q){ return q[0].k!=='Degree'; }).map(function(q){ var e=q[0], ip=e.st==='prog'; return '<article class="s-card edu cert'+(ip?' ip':'')+'" style="--c:'+e.c1+'"><span class="edu-ic">🏅</span><span class="edu-k">Certification</span><h3>'+esc(e.t)+'</h3><p class="edu-org">'+esc(e.org)+'</p><p class="edu-when">'+esc(e.when)+'</p></article>'; }).join('')+'</div>','education','🚌 See on the cert route','2');
-  /* contact */
-  h+=sec('contact','☕','Contact',"Let's talk",'<div class="s-card ct ct-chalk"><div class="ct-l"><h3>Open to full-time SWE, AI/ML and DevOps roles in the US. Open to relocate.</h3><p>I reply within a day. A coffee or chai chat works too ☕🫖</p></div><div class="ct-r">'
-    +'<div class="ct-row"><span class="ct-k">Email</span><span class="ct-v" id="sEmail"></span><button type="button" class="sbtn hot sm" id="sCopy">Copy</button><span class="okk" id="sOk" role="status"></span></div>'
-    +'<div class="ct-row"><span class="ct-k">GitHub</span><a class="ct-v" href="https://github.com/dylan1011" target="_blank" rel="noopener">github.com/dylan1011 ↗</a></div>'
-    +(LINKEDIN?'<div class="ct-row"><span class="ct-k">LinkedIn</span><a class="ct-v" href="'+esc(LINKEDIN)+'" target="_blank" rel="noopener">'+esc(LINKEDIN.replace(/^https?:\/\//,''))+' ↗</a></div>':'')
-    +'<div class="ct-row"><span class="ct-k">Website</span><a class="ct-v" href="https://dylanbutelho.vercel.app" target="_blank" rel="noopener">dylanbutelho.vercel.app ↗</a></div></div></div>','contact','☕ See at the coffee & chai cart');
-  h+='<footer class="s-foot"><p>This is my portfolio. There is also a 3D island version you can walk around.</p><button type="button" class="sbtn hot" id="sBack2">🏝️ Visit my island: walk around it in 3D</button></footer></div>'+wfDlgHtml();
-  el.innerHTML=h; $('sEmail').textContent=EMAIL; siteOpen=true; AUD.apply(); siteOpen=false;
-  el.hidden=false; el.scrollTop=0; siteOpen=true; keys={}; siteFrom=document.activeElement;
-  vizIn(el); capChips(el); wfWire(el);
-  function go(id){ var t=$('s-'+id); if(t) el.scrollTo({top:t.offsetTop-70,behavior:'smooth'}); }
-  [].forEach.call(el.querySelectorAll('[data-to]'),function(b){ b.addEventListener('click',function(e){ e.preventDefault(); go(b.dataset.to); }); });
-  [].forEach.call(el.querySelectorAll('[data-proj]'),function(b){ b.addEventListener('click',function(){ openProj(b.dataset.proj); }); });
-  [].forEach.call(el.querySelectorAll('[data-isl]'),function(b){ b.addEventListener('click',function(){ closeSite(); goSection(b.dataset.isl,b.dataset.arg!=null?+b.dataset.arg:undefined); }); });
-  [].forEach.call(el.querySelectorAll('[data-f]'),function(b){ b.addEventListener('click',function(){ var f=b.dataset.f; [].forEach.call(el.querySelectorAll('[data-f]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); [].forEach.call(el.querySelectorAll('.pc'),function(c){ c.hidden=!(f==='all'||c.dataset.st===f); }); applyLimits(); }); });
-  /* at most 3 cards per section; "Show more" opens one section at a time */
-  var LIMS=[['skills','.sk-g > .skc',1],['projects','.pj-g > .pc',0],['certs','.edu-g > .edu',0]], expandedSec=null;
-  function applyLimits(){ LIMS.forEach(function(L){ var sec=$('s-'+L[0]); if(!sec) return; var isOpen=expandedSec===L[0], items=[].slice.call(sec.querySelectorAll(L[1])).filter(function(c){ return !c.hidden; });
-    items.forEach(function(c,i){ c.classList.toggle('lim-hide',!isOpen&&i>=3); }); sec.classList.toggle('collapsed',!isOpen);
-    var more=Math.max(0,items.length-3), b=sec.querySelector('.s-more'); if(!b) return; b.parentNode.hidden=!more&&!L[2];
-    b.innerHTML=isOpen?'Show less ▲':'Show more ▼'+(more?' <small>'+more+' more</small>':''); b.setAttribute('aria-expanded',isOpen?'true':'false'); }); }
-  LIMS.forEach(function(L){ var sec=$('s-'+L[0]); if(!sec) return; var row=document.createElement('div'); row.className='s-more-row'; row.innerHTML='<button type="button" class="sbtn s-more" aria-controls="s-'+L[0]+'"></button>'; sec.appendChild(row);
-    row.firstChild.addEventListener('click',function(){ expandedSec=expandedSec===L[0]?null:L[0]; applyLimits(); go(L[0]); beep(600,800,.06,'sine',.03); }); });
-  applyLimits();
-  $('sCopy').addEventListener('click',function(){ copyText(EMAIL,$('sOk')); });
-  $('sBurger').addEventListener('click',function(e){ e.stopPropagation(); var m=$('sMenu'), open=m.hidden; m.hidden=!open; $('sBurger').setAttribute('aria-expanded',open?'true':'false'); $('sBurger').setAttribute('aria-label',open?'Close the section menu':'Open the section menu'); if(open){ var f=m.querySelector('a'); if(f) f.focus({preventScroll:true}); } });
-  [].forEach.call(el.querySelectorAll('[data-menu]'),function(a){ a.addEventListener('click',sMenuClose); });
-  $('sMenuPlay').addEventListener('click',function(){ sMenuClose(); closeSite(); });
-  el.addEventListener('click',function(e){ var m=$('sMenu'); if(m&&!m.hidden&&!m.contains(e.target)&&!$('sBurger').contains(e.target)) sMenuClose(); });
-  $('sBack').addEventListener('click',closeSite);
-  $('sTheme').addEventListener('click',function(){ save.siteTheme=save.siteTheme==='dark'?'light':'dark'; persist(); applySiteTheme(); });
-  applySiteTheme(); $('sBack2').addEventListener('click',closeSite); $('sPlay').addEventListener('click',closeSite);
-  var links=[].slice.call(el.querySelectorAll('.s-links a')), mlinks=[].slice.call(el.querySelectorAll('.s-menu a'));
-  el.onscroll=function(){ var cur=null; links.forEach(function(a){ var t=$('s-'+a.dataset.to); if(t&&t.offsetTop-120<=el.scrollTop) cur=a; }); if(el.scrollTop+el.clientHeight>=el.scrollHeight-4) cur=links[links.length-1]; links.forEach(function(a){ a.classList.toggle('on',a===cur); }); mlinks.forEach(function(a){ a.classList.toggle('on',!!cur&&a.dataset.to===cur.dataset.to); }); };
-  try{ el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); }catch(e){}
-  beep(520,780,.12,'sine',.04);
+  try{ if(FX.id) closeFocus(); if(ovOpen&&ovOpen!=='welcome') closeOv(); if(modalOpen) closeModal(); $('chatmenu').classList.remove('on'); }catch(e){}
+  siteOpen=true; keys={};
+  if(window.DI&&DI.quickview) DI.quickview.show({focus:true});
+  try{ AUD.apply(); }catch(e){}
 }
-function sMenuClose(){ var m=$('sMenu'); if(m&&!m.hidden){ m.hidden=true; $('sBurger').setAttribute('aria-expanded','false'); $('sBurger').setAttribute('aria-label','Open the section menu'); return true; } return false; }
-function closeSite(){ if(!siteOpen) return; sMenuClose(); siteOpen=false; rtPush('#island'); gfxEnsure(); if(FRAME_PAUSED){ FRAME_PAUSED=false; clock.getDelta(); requestAnimationFrame(frame); } $('site').hidden=true; $('site').onscroll=null; AUD.apply(); if(!gameStarted&&!goingSection){ showWelcome(); return; } try{ $('world').focus({preventScroll:true}); }catch(e){} }
+function closeSite(){ if(!siteOpen) return; siteOpen=false; rtPush('#island'); gfxEnsure(); if(FRAME_PAUSED){ FRAME_PAUSED=false; clock.getDelta(); requestAnimationFrame(frame); }
+  if(window.DI&&DI.quickview) DI.quickview.hide(); AUD.apply(); if(!gameStarted&&!goingSection){ showWelcome(); return; } try{ $('world').focus({preventScroll:true}); }catch(e){} }
 var goingSection=false;
 function openGuide(){
   openSheet('ISLAND GUIDE','Welcome to the island!','Every place is one part of my resume.',grad('#2fc58f'),
@@ -3106,7 +2877,7 @@ var OS=(function(){
     help:function(a,p){ p('<b>Essentials</b>'); [['whoami','about me'],['status',"what I'm doing now"],['projects',"things I've built"],['open &lt;project&gt;','read one project'],['contact','email, github, linkedin'],['resume','open my resume'],['list','every command']].forEach(function(r){ p('  <span class="t-yel">'+r[0]+'</span> <span class="t-dim">· '+r[1]+'</span>'); }); },
     list:function(a,p){ p('<span class="t-yel">'+Object.keys(TERM).sort().join('  ')+'</span>'); },
     whoami:function(a,p){ p('<b>'+esc(PERSON.name)+'</b> · '+esc(PERSON.title)); p(esc(SUMMARY.split('. ')[0]+'.')); p('<span class="t-dim">'+esc(LOCATION)+'</span>'); },
-    status:function(a,p){ p('🟢 Open to '+esc(PERSON.openTo)+'. Open to relocate.'); p('<span class="t-dim">M.S. Computer Science, Syracuse University, May 2026. Building LedgerBull (in progress).</span>'); },
+    status:function(a,p){ p('🟢 Open to '+esc(PERSON.openTo)+'. Open to relocate.'); p('<span class="t-dim">M.S. Computer Science, Syracuse University, May 2026. Built LedgerBull, a real-time trading and risk platform.</span>'); },
     projects:function(a,p){ PJ.forEach(function(x){ p('<span class="t-yel">'+esc(x.id)+'</span> <span class="t-dim">['+STL2[x.st]+']</span> '+esc(x.line||x.sub||'')); }); p('<span class="t-dim">Type</span> open &lt;name&gt; <span class="t-dim">to read one, for example</span> open ledgerbull'); },
     open:function(a,p){ var q=a.toLowerCase().replace(/\s+/g,''); var x=PJ.filter(function(y){ return y.id===q||y.t.toLowerCase().replace(/\s+/g,'').indexOf(q)===0; })[0]; if(!q||!x){ p('<span class="t-red">No project called "'+esc(a)+'".</span> Try <b>projects</b>.'); return; } p('Opening <b>'+esc(x.t)+'</b>...'); openProj(x.id); },
     contact:function(a,p){ p('✉️  '+link('mailto:'+EMAIL,EMAIL)); p('🐙 '+link(GH,bare(GH))); if(LINKEDIN) p('💼 '+link(LINKEDIN,bare(LINKEDIN))); p('🌐 '+link(WEB,bare(WEB))); contactApp(); },

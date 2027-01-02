@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0 (2027-01-02)
+
+- New portfolio home page (cheerful bento design): hero card with particle scatter, impact, projects, certifications, tools and timeline tiles, command palette (Cmd K or Ctrl K), dock, toasts and light or dark mode that is saved.
+- Each section has its own card style. Work cards show only the role and the company.
+- Projects are cards with status and area filters, search, a details panel with what I built, the stack and a small demo for every project. LedgerBull is Shipped and links to https://ledgerbull.vercel.app/.
+- Every card section shows its first row only, with View more and View less.
+- How I work: five step cards and a step-by-step dialog. The dialog scrolls on phones, and the page behind it stays still.
+- Code split into modules: `schema.js`, `demos.js` and `quickview.js`. The old quick view and mini-games were removed from `app.js`, and unused styles from `island.css` (CSS about 40% smaller).
+- Validation: saved settings, the URL hash and content (demo keys, live links, impact and workflow data) are checked before use.
+- Tests: new unit tests for the schema checks and demo keys, and new e2e tests for the portfolio page on desktop and phone.
+
+## 1.9.1 (2026-12-30)
+
+- LedgerBull is marked completed (shown as Shipped) in the portfolio, the island terminal and the text resume.
+- LedgerBull copy says "trade records" instead of "fills".
+- Docker: the runtime image upgrades Alpine packages at build time (busybox CVE-2026-124747 flagged by Trivy).
+
 ## 1.9.0 (2026-12-27)
 
 - Portfolio is the home page. The island loads only when you visit it (`#island` route, Back and Forward work), so the home page stays fast.

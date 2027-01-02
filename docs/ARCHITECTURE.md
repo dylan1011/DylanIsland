@@ -12,8 +12,9 @@
 1. Browser asks for `/`. The Vercel CDN returns `index.html` with security headers from `vercel.json`.
 2. HTML already contains the full text resume (hidden) and JSON-LD, so crawlers and no-JS visitors get everything.
 3. Deferred scripts load from `/assets/*.{hash}.js` with SRI. They are cached for a year (`immutable`), because the name changes when the content changes.
-4. `app.js` builds the 3D scene. If WebGL is missing or start-up fails, `shell.js` shows the text resume.
-5. `monitor.js` sends errors to `/api/log` with `sendBeacon`. `perf.js` adjusts resolution. `realtime.js` joins the multiplayer room if configured.
+4. `quickview.js` draws the portfolio home page into a shadow root on `#site`, before three.js runs, so it shows without waiting for the 3D code. Its styles come from `src/css/quickview.css`, which the build puts into the script as one string. `demos.js` runs each project demo in its own shadow root. `schema.js` checks every saved value and the URL hash before use.
+5. `app.js` builds the 3D scene when the visitor goes to `#island`. If WebGL is missing or start-up fails, `shell.js` shows the text resume.
+6. `monitor.js` sends errors to `/api/log` with `sendBeacon`. `perf.js` adjusts resolution. `realtime.js` joins the multiplayer room if configured.
 
 ## Two ways to run the same build
 
@@ -26,6 +27,7 @@
 |---|---|
 | No framework | The engine is plain JS and canvas. A framework would add weight and nothing else. |
 | three.js r128 vendored | The engine uses r128 APIs. Vendoring with a checksum removes a CDN dependency and a supply-chain risk. |
+| Shadow DOM for the portfolio page | Its styles and ids never clash with the island UI, and the island CSS stays small. |
 | Classic scripts, not modules | The engine is one strict-mode IIFE. Keeping it a classic script keeps behavior identical to the tested artifact. |
 | Supabase Broadcast for multiplayer | Vercel Functions cannot hold WebSockets. Broadcast is low latency, needs no tables, and has a free tier. Presence is not used for positions because it is rate limited per client. |
 | Upstash REST for rate limits | Works from any region with plain `fetch`, no SDK. Optional. |

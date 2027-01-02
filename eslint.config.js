@@ -5,7 +5,8 @@ const browserGlobals = Object.fromEntries([
   'WebSocket', 'Promise', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame',
   'cancelAnimationFrame', 'matchMedia', 'localStorage', 'getComputedStyle', 'innerWidth', 'innerHeight',
   'devicePixelRatio', 'addEventListener', 'removeEventListener', 'AudioContext', 'Image', 'Event', 'KeyboardEvent', 'HTMLElement', 'Node', 'alert',
-  'THREE', 'IslandMonitor', 'IslandRealtime', 'IslandPerf', 'IslandShell',
+  'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'CSSStyleSheet',
+  'THREE', 'IslandMonitor', 'IslandRealtime', 'IslandPerf', 'IslandShell', 'DI',
 ].map((g) => [g, 'readonly']));
 const contentGlobals = Object.fromEntries(['CONTENT', 'EMAIL', 'LINKEDIN', 'LOCATION', 'SUMMARY', 'COMPETENCIES', 'DOMAINS', 'SK', 'PJ', 'JOBS', 'EDU', 'ABOUT', 'RESUME_FILES'].map((g) => [g, 'readonly']));
 const nodeGlobals = Object.fromEntries(['process', 'console', 'Buffer', 'URL', 'Request', 'Response', 'Headers', 'fetch', 'AbortSignal', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'TextEncoder', 'TextDecoder', 'structuredClone', 'WebSocket', 'ReadableStream', 'crypto'].map((g) => [g, 'readonly']));

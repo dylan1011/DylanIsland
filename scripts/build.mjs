@@ -58,6 +58,10 @@ const SCRIPTS = [
   { name: 'config', ext: 'js', code: configJs, minify: false },
   { name: 'monitor', file: 'js/monitor.js' },
   { name: 'content', file: 'js/content.js', keepNames: true },
+  { name: 'schema', file: 'js/schema.js' },
+  { name: 'demos', file: 'js/demos.js' },
+  // The portfolio page runs before three.js, so it shows without waiting for the 3D code.
+  { name: 'quickview', file: 'js/quickview.js', css: 'css/quickview.css' },
   { name: 'three-r128', file: 'vendor/three.min.js', minify: false },
   { name: 'realtime', file: 'js/realtime.js' },
   { name: 'perf', file: 'js/perf.js' },
@@ -69,8 +73,19 @@ const STYLES = [
   { name: 'shell', file: 'css/shell.css' },
 ];
 
+// quickview.js keeps its styles in a shadow root. The build puts quickview.css
+// into the script as one string, so the page needs no extra request or inline <style>.
+const CSS_SLOT = "'/*__QV_CSS__*/'";
+async function inlineCss(code, asset) {
+  if (!code.includes(CSS_SLOT)) fail(`${asset.file} has no ${CSS_SLOT} slot for ${asset.css}`);
+  let css = fs.readFileSync(path.join(SRC, asset.css), 'utf8');
+  if (esbuild) css = (await esbuild.transform(css, { loader: 'css', minify: true, target: ['chrome100', 'safari15', 'firefox100'], legalComments: 'none', charset: 'utf8' })).code.trim();
+  return code.replace(CSS_SLOT, () => JSON.stringify(css));
+}
+
 async function emit(asset, loader) {
   let code = asset.code ?? fs.readFileSync(path.join(SRC, asset.file), 'utf8');
+  if (asset.css) code = await inlineCss(code, asset);
   if (esbuild && asset.minify !== false) {
     const r = await esbuild.transform(code, {
       loader,
