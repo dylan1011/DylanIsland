@@ -27,7 +27,7 @@ test('job titles and dates match the resume', () => {
 });
 
 test('project status rules', () => {
-  assert.equal(byId('ledgerbull').st, 'prog', 'LedgerBull is always In progress');
+  assert.equal(byId('ledgerbull').st, 'ship', 'LedgerBull is completed (shown as Shipped)');
   assert.equal(byId('orangebot').link, undefined, 'OrangeBot GitHub link is never shown');
 });
 

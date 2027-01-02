@@ -62,3 +62,19 @@ test('content checks catch a bad demo key and a non-https live link', () => {
   assert.match(errs, /\.demo must be one of/);
   assert.match(errs, /\.live must be an https URL/);
 });
+
+// Google Fonts refuses the whole css2 request if one family is malformed, and then every
+// font on the site (island and portfolio) falls back to system fonts.
+test('Google Fonts link is well formed', () => {
+  const html = fs.readFileSync('src/index.html', 'utf8');
+  const url = html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"]+/)[0].replaceAll('&amp;', '&');
+  const families = new URL(url).searchParams.getAll('family');
+  assert.ok(families.length >= 6, 'island and portfolio fonts are both loaded');
+  families.forEach((f) => {
+    const m = f.match(/^([A-Za-z0-9 ]+)(?::([a-z,]+)@(.+))?$/);
+    assert.ok(m, `bad family spec: ${f}`);
+    if (!m[2]) return;
+    const axes = m[2].split(',').length;
+    m[3].split(';').forEach((tuple) => assert.equal(tuple.split(',').length, axes, `${m[1]}: "${tuple}" needs ${axes} values`));
+  });
+});

@@ -63,7 +63,7 @@ const ready = async (page) => {
 test('portfolio: content, theme is saved, project details open with a live demo', async ({ page }) => {
   await ready(page);
   const site = page.locator('#site');
-  await expect(site.locator('h1')).toContainText('Dylan Clement');
+  await expect(site.locator('h1')).toHaveText('Dylan Butelho');
   await expect(site.locator('#jobGrid')).toContainText('iConsult Collaborative');
   await expect(site.locator('#jobGrid')).toContainText('Vervali Systems');
   // Work cards show only the role and the company.
@@ -84,6 +84,17 @@ test('portfolio: content, theme is saved, project details open with a live demo'
   await page.keyboard.press('Escape');
   await expect(site.locator('#drawer')).toBeHidden();
   await expect(site).toBeVisible();
+});
+
+test('hero: "Visit my island" has the pointing arrow and opens the island', async ({ page }) => {
+  await ready(page);
+  const btn = page.locator('#site #heroIsland');
+  await expect(btn).toHaveText(/Visit my island/);
+  await expect(page.locator('#site .isl-go .isl-arrow')).toBeVisible();
+  await btn.click();
+  await expect(page).toHaveURL(/#island$/);
+  await expect(page.locator('#site')).toBeHidden();
+  await expect(page.locator('#welcome')).toBeVisible();
 });
 
 test('portfolio: LedgerBull is shipped and links to its live site', async ({ page }) => {

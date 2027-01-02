@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (2027-01-02)
+
+- Hero: an animated arrow points to a new "Visit my island" button, like in the earlier portfolio.
+- Hero shows "Dylan Butelho". The text resume and the PDF keep the full name.
+- Fonts: fixed the Google Fonts link. One bad weight list made Google refuse the whole request, so the island and the portfolio fell back to system fonts.
+- CI and Docker: the content test now expects LedgerBull as Shipped, which fixes the failing unit test.
+
 ## 2.0.0 (2027-01-02)
 
 - New portfolio home page (cheerful bento design): hero card with particle scatter, impact, projects, certifications, tools and timeline tiles, command palette (Cmd K or Ctrl K), dock, toasts and light or dark mode that is saved.

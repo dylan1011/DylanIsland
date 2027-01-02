@@ -196,9 +196,11 @@
 '<section id="impact" class="bento" aria-label="Overview">' +
 '<article class="card lift rise s7 hero" id="hero"><canvas id="fx" aria-hidden="true"></canvas>' +
 '<div class="chips"><span class="chip ok"><span class="dot pulse" style="color:var(--ok)"></span>Open to full-time roles</span><span class="chip">' + esc(person.title) + '</span><span class="chip">' + esc(deg.t) + ' · ' + esc(deg.org) + ' · ' + esc(degEnd) + '</span></div>' +
-'<h1>' + esc(person.name).replace(/\s(\S+)$/, '<br><span>$1</span>') + '</h1>' +
+'<h1>' + esc(person.shortName || person.name).replace(/\s(\S+)$/, ' <br><span>$1</span>') + '</h1>' +
 '<p class="lede">' + esc(person.lede || C.summary || '') + '</p>' +
-'<div class="cta"><button class="btn primary" type="button" data-copy aria-label="Copy email address ' + esc(EMAIL) + '"><b>' + svg('copy', 'width:16px;height:16px') + '</b><span>' + esc(EMAIL) + '</span></button>' +
+'<div class="isl-go"><a class="btn primary" href="#island" id="heroIsland">Visit my island' + svg('ext', 'width:15px;height:15px') + '</a>' +
+'<svg class="isl-arrow" viewBox="0 0 140 60" aria-hidden="true" focusable="false"><path class="isl-line" d="M132 8C96 0 48 10 18 40"/><path class="isl-head" d="M21 22L18 40L36 37"/></svg></div>' +
+'<div class="cta"><button class="btn" type="button" data-copy aria-label="Copy email address ' + esc(EMAIL) + '"><b>' + svg('copy', 'width:16px;height:16px') + '</b><span>' + esc(EMAIL) + '</span></button>' +
 '<a class="btn" href="' + esc(person.github) + '" target="_blank" rel="noopener">GitHub' + svg('ext', 'width:14px;height:14px') + '</a>' +
 (person.linkedin ? '<a class="btn" href="' + esc(person.linkedin) + '" target="_blank" rel="noopener">LinkedIn' + svg('ext', 'width:14px;height:14px') + '</a>' : '') + '</div>' +
 '<svg class="deco" viewBox="0 0 132 132" aria-hidden="true"><circle cx="38" cy="38" r="28" fill="var(--coral)"/><path d="M74 10h30a18 18 0 0 1 18 18v30H92a18 18 0 0 1-18-18Z" fill="var(--mari)"/><rect x="14" y="76" width="44" height="44" rx="12" fill="var(--mint)" transform="rotate(-10 36 98)"/><path d="M76 122a46 46 0 0 1 46-46v46Z" fill="var(--mark)"/></svg></article>' +
